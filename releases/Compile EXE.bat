@@ -10,7 +10,7 @@ if exist ".venv\Scripts\python.exe" (
 
 REM Read version from app/__init__.py
 for /f "delims=" %%v in ('"%PY_EXE%" -c "import app; print(app.__version__)"') do set "VERSION=%%v"
-if "%VERSION%"=="" set "VERSION=1.1"
+if "%VERSION%"=="" set "VERSION=1.3"
 
 echo Building PhotoDateChanger-v%VERSION%.exe into releases\ ...
 

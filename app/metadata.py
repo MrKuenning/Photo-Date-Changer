@@ -9,6 +9,9 @@ from typing import Optional
 
 import pyexiv2
 
+# Mute non-fatal exiv2 MakerNote warnings/errors (e.g. Sony DSC-V1) so they don't abort EXIF reads/writes.
+pyexiv2.set_log_level(4)
+
 
 SUPPORTED_EXTENSIONS = {
     ".jpg",
@@ -168,6 +171,24 @@ def set_win_file_times(
         kernel32.CloseHandle(handle)
 
 
+def _read_exif_dates_pillow(path: str) -> tuple[Optional[str], Optional[str], Optional[str]]:
+    """Fallback EXIF date reader using Pillow when pyexiv2 cannot open a file."""
+    try:
+        from PIL import ExifTags, Image
+
+        with Image.open(path) as im:
+            exif = im.getexif()
+            if not exif:
+                return None, None, None
+            exif_ifd = exif.get_ifd(ExifTags.IFD.Exif)
+            orig = (str(exif_ifd.get(36867) or "")).strip() or None
+            dig = (str(exif_ifd.get(36868) or "")).strip() or None
+            img_dt = (str(exif.get(306) or "")).strip() or None
+            return orig, dig, img_dt
+    except Exception:
+        return None, None, None
+
+
 def read_photo_dates(path: str) -> PhotoMetadata:
     """Read EXIF date fields and filesystem timestamps from an image file."""
     ext = os.path.splitext(path)[1].lower()
@@ -183,7 +204,7 @@ def read_photo_dates(path: str) -> PhotoMetadata:
             exif_dig = (exif.get("Exif.Photo.DateTimeDigitized") or "").strip() or None
             exif_img = (exif.get("Exif.Image.DateTime") or "").strip() or None
         except Exception:
-            pass
+            exif_orig, exif_dig, exif_img = _read_exif_dates_pillow(path)
 
     created, modified = get_win_file_times(path)
     return PhotoMetadata(

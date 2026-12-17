@@ -2,6 +2,19 @@
 
 All notable changes to **Photo Date Changer** will be documented in this file.
 
+## [1.3] - 2026-12-12
+
+### Added
+- **Replace list when dropping files** checkbox (enabled by default).
+- Sorting and filtering controls at the top of the photo list: search by filename or year, sort by Name (A–Z / Z–A) or Date (Oldest / Newest), and **No Date Only** filter toggle.
+- Amber outline on Decade, Year, and Month buttons matching the currently selected photo's EXIF taken date (cleared when multiple differing dates are selected or when the year is outside `1910`–`2029`).
+- **Delete** button (and `Delete` key shortcut) with a confirmation dialog to remove selected photo(s) from disk.
+
+### Fixed
+- Muted non-fatal `exiv2` MakerNote warnings (`pyexiv2.set_log_level(4)`) and added a Pillow EXIF fallback so cameras like Sony DSC-V1 read and write EXIF dates reliably.
+- Re-applied active filters and sort order automatically after applying a date or undoing.
+- Pinned **Apply & Next →** and **Apply to Selected** below the right-panel scroll area so action buttons never go off-screen.
+
 ## [1.1] - 2026-11-16
 
 ### Added
